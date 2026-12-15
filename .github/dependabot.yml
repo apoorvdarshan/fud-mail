@@ -4,6 +4,12 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    groups:
+      # init, analyze and upload-sarif must move together: CodeQL fails when
+      # steps in one workflow use different codeql-action versions.
+      codeql-action:
+        patterns:
+          - "github/codeql-action*"
   - package-ecosystem: npm
     directory: /plugins/multi-account-gmail-mcp
     schedule:
