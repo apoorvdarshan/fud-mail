@@ -9,8 +9,8 @@
   details from failed Keychain saves.
 - Updated the MCP SDK to 1.32.1 and Nodemailer to 10.1.0, plus patched transitive
   dependencies. Added MIME-composition regression coverage for the major update.
-- Added branch protection, linting, fuzz/property tests, CodeQL, Scorecard,
-  contribution guidance, issue templates, and a code of conduct.
+- Added branch protection, linting, fuzz/property tests, contribution
+  guidance, and issue templates.
 
 Upgrade: run `npm ci` in the plugin directory and restart the MCP client.
 Existing account configuration, OAuth credentials, and plugin identifiers are

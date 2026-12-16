@@ -28,7 +28,7 @@ Current main is the supported development version. Review security reports
 promptly and aim to acknowledge private reports within 14 days. Prioritize
 critical fixes immediately and resolve confirmed medium/high exploitable
 findings before releases; do not leave known medium-or-higher issues unpatched
-for 60 days. Dependency audit and CodeQL checks run in CI.
+for 60 days. Manual CI runs include a dependency audit.
 
 ## Trust boundaries
 
