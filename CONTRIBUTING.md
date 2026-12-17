@@ -40,3 +40,19 @@ run all checks above and fix confirmed medium/high
 exploitable findings. Document compatibility changes and known vulnerability
 fixes (including advisory IDs when available). Never publish credentials or
 real mailbox content in code, tests, logs, or reports.
+
+### GitHub release command
+
+Update the plugin package, lockfile, Codex manifest and server version, and
+put the matching `## X.Y.Z — date` section first in CHANGELOG.md. Commit and
+push to main. From a clean checkout with Python 3, Node, npm, Git and unzip:
+
+```sh
+python3 release.py vX.Y.Z             # temporary source ZIP and checks only
+python3 release.py vX.Y.Z --publish   # authorized releases only; needs gh auth
+```
+
+The command tests an isolated snapshot, verifies or creates the tag at the
+pushed commit, and verifies a tracked-source ZIP and SHA-256 file in a draft
+before publication. No npm package is published. Retry at the same commit to
+resume. Conflicting tags or uploads require manual review.
