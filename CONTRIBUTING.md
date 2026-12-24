@@ -41,18 +41,10 @@ exploitable findings. Document compatibility changes and known vulnerability
 fixes (including advisory IDs when available). Never publish credentials or
 real mailbox content in code, tests, logs, or reports.
 
-### GitHub release command
+### Release workflow
 
-Update the plugin package, lockfile, Codex manifest and server version, and
-put the matching `## X.Y.Z — date` section first in CHANGELOG.md. Commit and
-push to main. From a clean checkout with Python 3, Node, npm, Git and unzip:
-
-```sh
-python3 release.py vX.Y.Z             # temporary source ZIP and checks only
-python3 release.py vX.Y.Z --publish   # authorized releases only; needs gh auth
-```
-
-The command tests an isolated snapshot, verifies or creates the tag at the
-pushed commit, and verifies a tracked-source ZIP and SHA-256 file in a draft
-before publication. No npm package is published. Retry at the same commit to
-resume. Conflicting tags or uploads require manual review.
+Update the version in `package.json`, `package-lock.json`, `.codex-plugin/plugin.json`
+and `src/server.mjs`, and put the matching `## X.Y.Z — date` section first in
+CHANGELOG.md. Commit and push to main, then run **Release** in GitHub Actions. It is
+a dry run until you tick **publish**, which publishes one tested file to GitHub
+Releases and to npm as `fud-mail`. Only the files listed in the workflow can be in it.

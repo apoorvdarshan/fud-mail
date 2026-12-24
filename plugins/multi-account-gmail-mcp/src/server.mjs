@@ -20,7 +20,7 @@ import {
 
 const server = new McpServer({
   name: "multi-account-gmail-mcp",
-  version: "0.1.1",
+  version: "0.2.0",
 });
 
 const accountSchema = z

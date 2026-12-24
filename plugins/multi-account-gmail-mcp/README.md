@@ -1,49 +1,48 @@
-# Fud Mail plugin
+# Fud Mail
 
-This directory contains the Codex plugin and local MCP server.
-See the [root README](../../README.md) for Claude Code/OpenCode setup and troubleshooting.
-
-## Setup
-
-From the repository root:
+Gmail for Claude Code, Codex, OpenCode and any other MCP client, with several
+accounts. Every tool call names the account it uses, so an agent never mixes up
+your mailboxes. Sign-ins stay in macOS Keychain, on your Mac.
 
 ```bash
-npm --prefix plugins/multi-account-gmail-mcp ci
-npm --prefix plugins/multi-account-gmail-mcp run configure -- \
-  primary@example.com work@example.com
+npx fud-mail configure primary@example.com work@example.com
+npx fud-mail auth primary@example.com
+npx fud-mail auth work@example.com
+claude mcp add --transport stdio --scope user fud-mail -- npx -y fud-mail
 ```
 
-Place a Google OAuth desktop-client JSON file at:
+Before the first `auth`, save your own Google OAuth **Desktop app** client as
+`~/.config/multi-account-gmail-mcp/client_secret.json`. The
+[full guide](https://github.com/apoorvdarshan/fud-mail#quick-start) covers that
+step, Codex, OpenCode, settings and troubleshooting.
 
-```text
-~/.config/multi-account-gmail-mcp/client_secret.json
-```
+Needs a Mac and Node.js 22 or newer.
 
-Then authorize every configured account:
+## What an agent can do
 
-```bash
-npm --prefix plugins/multi-account-gmail-mcp run auth -- primary@example.com
-npm --prefix plugins/multi-account-gmail-mcp run auth -- work@example.com
-```
+The server has 25 tools for:
 
-## Capabilities
-
-The server exposes 25 tools for:
-
-- profiles, search, single/batch reads, and threads;
+- profiles, search, single and batch reads, and threads;
 - temporary attachment downloads;
 - system and user labels;
-- archive, Inbox, read/unread, star, importance, Trash, and restore;
-- draft creation, updates, deletion, replies, and forwarding;
-- reviewed-draft sending and explicit direct sending;
-- explicitly approved permanent message or thread deletion.
+- archive, Inbox, read/unread, star, importance, Trash and restore;
+- drafts, replies and forwarding;
+- sending a reviewed draft, or sending directly;
+- permanent deletion of a message or thread, marked destructive.
 
-Every operation requires a configured account. OAuth tokens are stored under
-that account in macOS Keychain.
+It uses Google's full-mailbox permission, `https://mail.google.com/`, with an
+OAuth client that you create and control. Read the
+[safety model](https://github.com/apoorvdarshan/fud-mail#safety-model) before you
+connect it.
 
-## Test
+## Development
 
 ```bash
+npm ci
 npm run check
 npm test
 ```
+
+The tests use made-up accounts and never connect to Gmail.
+
+MIT license.

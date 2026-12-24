@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.0 — 2026-12-24
+
+- On npm as `fud-mail`: `npx fud-mail configure`, `npx fud-mail auth` and
+  `npx -y fud-mail` replace cloning the repository.
+- Uses Google's Gmail-only library, so an install is 42 MB instead of 281 MB.
+- Updated the MCP SDK to 1.32.2 and Nodemailer to 10.6.6.
+
+Existing accounts, sign-ins, plugin identifiers and settings keep working.
+
 ## 0.1.1 — 2026-10-13
 
 - Renamed the public repository to Fud Mail while retaining existing plugin

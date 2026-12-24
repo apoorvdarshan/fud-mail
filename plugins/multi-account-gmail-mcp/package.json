@@ -1,26 +1,52 @@
 {
-  "name": "multi-account-gmail-mcp",
-  "version": "0.1.1",
-  "private": true,
-  "type": "module",
-  "description": "Local full-mailbox Gmail MCP server with explicit multi-account selection.",
+  "name": "fud-mail",
+  "version": "0.2.0",
+  "description": "Gmail MCP server for Claude Code, Codex and OpenCode, with several accounts. Sign-ins stay in the macOS Keychain.",
+  "keywords": [
+    "mcp",
+    "mcp-server",
+    "model-context-protocol",
+    "gmail",
+    "email",
+    "claude",
+    "codex",
+    "opencode",
+    "ai-agents",
+    "macos"
+  ],
+  "homepage": "https://github.com/apoorvdarshan/fud-mail#readme",
+  "bugs": "https://github.com/apoorvdarshan/fud-mail/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/apoorvdarshan/fud-mail.git",
+    "directory": "plugins/multi-account-gmail-mcp"
+  },
+  "author": "Apoorv Darshan",
   "license": "MIT",
+  "type": "module",
+  "bin": {
+    "fud-mail": "src/cli.mjs"
+  },
+  "files": [
+    "src/*.mjs",
+    "scripts/configure.mjs",
+    "scripts/auth.mjs"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "configure": "node ./scripts/configure.mjs",
     "auth": "node ./scripts/auth.mjs",
-    "check": "node --check ./src/server.mjs && node --check ./src/token-persistence.mjs && node --check ./src/google-auth.mjs && node --check ./src/message-utils.mjs && node --check ./scripts/configure.mjs && node --check ./scripts/auth.mjs",
+    "check": "node --check ./src/server.mjs && node --check ./src/token-persistence.mjs && node --check ./src/google-auth.mjs && node --check ./src/message-utils.mjs && node --check ./scripts/configure.mjs && node --check ./scripts/auth.mjs && node --check ./src/cli.mjs",
     "test": "node ./scripts/unit-test.mjs && node ./scripts/smoke-test.mjs && node ./scripts/fuzz.test.js",
     "lint": "eslint . --max-warnings 0"
   },
   "dependencies": {
+    "@googleapis/gmail": "22.2.0",
     "@modelcontextprotocol/sdk": "1.32.2",
-    "googleapis": "189.0.0",
     "nodemailer": "10.6.6",
     "zod": "4.6.7"
-  },
-  "overrides": {
-    "@hono/node-server": "2.1.13",
-    "gaxios": "7.3.0"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

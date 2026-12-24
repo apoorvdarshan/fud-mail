@@ -1,0 +1,94 @@
+# Manual only. Tests the package, then publishes the same file to GitHub Releases and npm.
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version X.Y.Z, matching package.json, plugin.json and server.mjs
+        type: string
+        required: true
+      publish:
+        description: Publish after the tests pass (off = dry run)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  test:
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    uses: ./.github/workflows/ci.yml
+
+  pack:
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      VERSION: ${{ inputs.version }}
+    defaults:
+      run:
+        working-directory: plugins/multi-account-gmail-mcp
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24.24.0"
+          package-manager-cache: false
+      - name: Check the version everywhere it is written
+        run: |
+          [ "$(jq -r .version package.json)" = "$VERSION" ]
+          [ "$(jq -r .version package-lock.json)" = "$VERSION" ]
+          [ "$(jq -r .version .codex-plugin/plugin.json)" = "$VERSION" ]
+          grep -qF "version: \"$VERSION\"," src/server.mjs
+          grep -qF "## $VERSION " ../../CHANGELOG.md
+      - name: Pack only the public files
+        run: |
+          mkdir "$RUNNER_TEMP/dist"
+          npm pack --ignore-scripts --pack-destination "$RUNNER_TEMP/dist"
+          tar -tzf "$RUNNER_TEMP/dist/fud-mail-$VERSION.tgz" | sort > "$RUNNER_TEMP/files"
+          printf 'package/%s\n' LICENSE README.md package.json scripts/auth.mjs scripts/configure.mjs \
+            src/cli.mjs src/google-auth.mjs src/message-utils.mjs src/server.mjs src/token-persistence.mjs | sort | diff - "$RUNNER_TEMP/files"
+      - name: Install it like a user and check it starts
+        run: |
+          mkdir "$RUNNER_TEMP/try" && cd "$RUNNER_TEMP/try" && npm init -y > /dev/null
+          npm install --ignore-scripts "$RUNNER_TEMP/dist/fud-mail-$VERSION.tgz"
+          [ "$(npx fud-mail --version)" = "fud-mail $VERSION" ]
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: npm-dist
+          path: ${{ runner.temp }}/dist/*.tgz
+          if-no-files-found: error
+
+  github-release:
+    needs: pack
+    permissions:
+      contents: write
+      actions: read
+    uses: apoorvdarshan/store-release/.github/workflows/publish-github.yml@af5f94699320dac3014ce4381b284ae405a243c5 # v0.7.0
+    with:
+      version: ${{ inputs.version }}
+      artifact: npm-dist
+      dry-run: ${{ !inputs.publish }}
+
+  npm:
+    needs: github-release
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+    uses: apoorvdarshan/store-release/.github/workflows/publish-npm.yml@af5f94699320dac3014ce4381b284ae405a243c5 # v0.7.0
+    with:
+      version: ${{ inputs.version }}
+      artifact: npm-dist
+      package: fud-mail
+      dry-run: ${{ !inputs.publish }}
+    secrets:
+      NPM_TOKEN: ${{ secrets.NPM_TOKEN }}

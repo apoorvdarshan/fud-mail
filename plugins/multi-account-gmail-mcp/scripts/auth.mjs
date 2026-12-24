@@ -2,7 +2,7 @@ import { createServer } from "node:http";
 import { randomBytes } from "node:crypto";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
-import { google } from "googleapis";
+import { gmail as gmailApi } from "@googleapis/gmail";
 import {
   createOAuthClient,
   GMAIL_FULL_MAILBOX_SCOPE,
@@ -94,7 +94,7 @@ const oauth2Client = await createOAuthClient({
 const { tokens } = await oauth2Client.getToken(callback.code);
 oauth2Client.setCredentials(tokens);
 
-const gmail = google.gmail({ version: "v1", auth: oauth2Client });
+const gmail = gmailApi({ version: "v1", auth: oauth2Client });
 const { data: profile } = await gmail.users.getProfile({ userId: "me" });
 
 if (profile.emailAddress?.toLowerCase() !== account.toLowerCase()) {

@@ -16,85 +16,68 @@ send, and guarded permanent deletion. OAuth tokens stay in macOS Keychain.
 
 ## Quick start
 
-Clone this repository, then configure your accounts:
+1. Choose the Gmail accounts it may use:
 
-```bash
-git clone https://github.com/apoorvdarshan/fud-mail.git
-cd fud-mail
-npm --prefix plugins/multi-account-gmail-mcp ci
-npm --prefix plugins/multi-account-gmail-mcp run configure -- \
-  primary@example.com work@example.com
-```
+   ```bash
+   npx fud-mail configure primary@example.com work@example.com
+   ```
 
-Create a Google OAuth desktop client:
+2. Create your own Google OAuth desktop client:
+   1. Create or select a Google Cloud project and enable the Gmail API.
+   2. Configure the OAuth consent screen.
+   3. Create an OAuth client of type **Desktop app**.
+   4. Download its JSON file to
+      `~/.config/multi-account-gmail-mcp/client_secret.json`.
 
-1. Create or select a Google Cloud project.
-2. Enable the Gmail API.
-3. Configure the OAuth consent screen.
-4. Create an OAuth client of type **Desktop app**.
-5. Download its JSON file to:
-   `~/.config/multi-account-gmail-mcp/client_secret.json`
+3. Sign in to each account. Your browser opens, and the sign-in is saved in
+   macOS Keychain:
 
-Authorize every configured account:
+   ```bash
+   npx fud-mail auth primary@example.com
+   npx fud-mail auth work@example.com
+   ```
 
-```bash
-npm --prefix plugins/multi-account-gmail-mcp run auth -- primary@example.com
-npm --prefix plugins/multi-account-gmail-mcp run auth -- work@example.com
-```
+4. Connect your client:
 
-## Connect your client
+   ```bash
+   claude mcp add --transport stdio --scope user fud-mail -- npx -y fud-mail   # Claude Code
+   codex mcp add fud-mail -- npx -y fud-mail                                   # Codex
+   opencode mcp add --global fud-mail -- npx -y fud-mail                       # OpenCode v2
+   ```
 
-Run these commands from the repository root after authorizing your accounts.
-
-### Codex
-
-Add this repository as a local Codex marketplace and install the plugin:
-
-```bash
-codex plugin marketplace add "$PWD"
-codex plugin add multi-account-gmail-mcp@multi-account-gmail-mcp
-```
-
-Start a new Codex task after installation.
-
-### Claude Code
-
-Register a user-scoped stdio server (available across projects):
-
-```bash
-claude mcp add --transport stdio --scope user fud-mail -- \
-  "$(command -v node)" "$PWD/plugins/multi-account-gmail-mcp/src/server.mjs"
-claude mcp get fud-mail
-```
-
-### OpenCode v2
-
-```bash
-opencode mcp add --global fud-mail -- \
-  "$(command -v node)" "$PWD/plugins/multi-account-gmail-mcp/src/server.mjs"
-opencode mcp list
-```
-
-For older OpenCode versions without `mcp add --global`, merge this entry into
-`~/.config/opencode/opencode.json` (preserve your other settings). Replace both
-absolute paths with your actual Node executable and cloned repository location:
+Start a new client session afterwards. Any other MCP client works too: the
+command is `npx` with the arguments `-y fud-mail`. For OpenCode versions without
+`mcp add --global`, merge this into `~/.config/opencode/opencode.json`:
 
 ```json
 {
   "mcp": {
     "fud-mail": {
       "type": "local",
-      "command": ["/absolute/path/to/node", "/absolute/path/to/fud-mail/plugins/multi-account-gmail-mcp/src/server.mjs"],
+      "command": ["npx", "-y", "fud-mail"],
       "enabled": true
     }
   }
 }
 ```
 
-Start a new client session after registration. These clients share the same
-local account configuration and Keychain tokens when run as the same macOS user.
-Client setup references: [Claude Code MCP](https://code.claude.com/docs/en/mcp)
+These clients share the same accounts and Keychain sign-ins when run as the same
+macOS user. Client setup references: [Claude Code MCP](https://code.claude.com/docs/en/mcp)
 and [OpenCode v2 MCP](https://dev.opencode.ai/v2/docs/mcp-servers/).
+
+### Codex plugin
+
+To install it as a Codex plugin instead, use a clone of this repository:
+
+```bash
+git clone https://github.com/apoorvdarshan/fud-mail.git
+cd fud-mail
+npm --prefix plugins/multi-account-gmail-mcp ci
+codex plugin marketplace add "$PWD"
+codex plugin add multi-account-gmail-mcp@multi-account-gmail-mcp
+```
+
+Accounts and sign-ins are the same ones the `npx fud-mail` commands above set up.
 
 ### Existing installations
 
@@ -157,7 +140,7 @@ Supported overrides:
   own Google Cloud project to the documented path. Renaming another kind of
   credentials file will not convert it into an OAuth client.
 - **Expired or revoked authorization (`invalid_grant`):** rerun
-  `npm --prefix plugins/multi-account-gmail-mcp run auth -- user@example.com`.
+  `npx fud-mail auth user@example.com`.
   Check the OAuth app's consent-screen status and test-user configuration if
   authorization repeatedly expires. Sign in to the exact configured account.
 - **Keychain access denied or tokens cannot be saved:** unlock your login
@@ -166,9 +149,9 @@ Supported overrides:
   stderr; the current session may keep working with in-memory credentials,
   but the refreshed tokens have not been persisted. A later refresh retries
   saving; there is no background retry timer.
-- **Server does not connect:** check Node.js is version 22 or newer, dependencies
-  are installed, and the client command uses absolute paths. A GUI client may
-  have a different PATH from your shell. Check `claude mcp get fud-mail` or
+- **Server does not connect:** check Node.js is version 22 or newer and run
+  `npx fud-mail` in a terminal to see the error. A GUI client may have a
+  different PATH from your shell; give it the absolute path to `npx`. Check `claude mcp get fud-mail` or
   `opencode mcp list`, then restart the client session.
 - **Windows/Linux:** live Gmail authorization currently requires macOS
   Keychain. CI can run synthetic tests on Linux; that does not provide Linux

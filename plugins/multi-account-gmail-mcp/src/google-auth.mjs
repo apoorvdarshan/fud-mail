@@ -4,7 +4,7 @@ import { readFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { promisify } from "node:util";
-import { google } from "googleapis";
+import { auth, gmail as gmailApi } from "@googleapis/gmail";
 import { persistTokenUpdates } from "./token-persistence.mjs";
 
 const execFileAsync = promisify(execFile);
@@ -63,7 +63,7 @@ function loadSupportedEmails() {
   }
 
   throw new Error(
-    `No Gmail accounts are configured. Run npm run configure -- user@example.com first, or set GMAIL_MCP_ACCOUNTS.`,
+    `No Gmail accounts are configured. Run npx fud-mail configure user@example.com first, or set GMAIL_MCP_ACCOUNTS.`,
   );
 }
 
@@ -123,7 +123,7 @@ export async function loadTokensFromKeychain(account) {
   } catch (error) {
     if (error?.code === 44 || error?.stderr?.includes("could not be found")) {
       throw new Error(
-        `No OAuth token is stored for ${expectedEmail}. Run npm run auth -- ${expectedEmail} first.`,
+        `No OAuth token is stored for ${expectedEmail}. Run npx fud-mail auth ${expectedEmail} first.`,
       );
     }
     throw new Error(
@@ -153,7 +153,7 @@ export async function saveTokensToKeychain(account, tokens) {
 
 export async function createOAuthClient({ redirectUri } = {}) {
   const credentials = await loadClientCredentials();
-  const client = new google.auth.OAuth2(
+  const client = new auth.OAuth2(
     credentials.client_id,
     credentials.client_secret,
     redirectUri,
@@ -171,7 +171,7 @@ export async function createAuthorizedGmail(account) {
     saveTokensToKeychain(expectedEmail, tokens),
   );
 
-  const gmail = google.gmail({ version: "v1", auth: oauth2Client });
+  const gmail = gmailApi({ version: "v1", auth: oauth2Client });
   const { data: profile } = await gmail.users.getProfile({ userId: "me" });
 
   if (profile.emailAddress?.toLowerCase() !== expectedEmail.toLowerCase()) {

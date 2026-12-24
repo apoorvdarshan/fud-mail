@@ -13,7 +13,7 @@ const accounts = [
 
 if (!accounts.length) {
   throw new Error(
-    "Provide at least one Gmail address: npm run configure -- user@example.com",
+    "Provide at least one Gmail address: npx fud-mail configure user@example.com",
   );
 }
 
@@ -39,5 +39,5 @@ await writeFile(
 
 console.log(`Configured ${accounts.length} Gmail account(s) in ${accountsFile}.`);
 for (const account of accounts) {
-  console.log(`Next: npm run auth -- ${account}`);
+  console.log(`Next: npx fud-mail auth ${account}`);
 }
